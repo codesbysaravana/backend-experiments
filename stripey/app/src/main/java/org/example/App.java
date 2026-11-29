@@ -3,7 +3,10 @@ package org.example;
 import java.io.IOException;
 
 import org.example.handlers.DispatcherHandler;
+import org.example.handlers.PaymentHandler;
+import org.example.repository.RedisRepository;
 import org.example.router.Router;
+import org.example.services.PaymentService;
 
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.buffer.Unpooled;
@@ -34,7 +37,7 @@ public class App {
 
         Router router = new Router();
 
-// 1. Register the /health route to be inmemory 
+        // 1. Register the /health route
         router.addRoute(HttpMethod.GET, "/health", (ctx, req) -> {
             String json = "{\"status\": \"UP\"}";
             FullHttpResponse res = new DefaultFullHttpResponse(
@@ -46,6 +49,14 @@ public class App {
             res.headers().set(HttpHeaderNames.CONTENT_LENGTH, res.content().readableBytes());
             ctx.writeAndFlush(res);
         });
+
+        // 2. Initialize Payment Pipeline
+        RedisRepository redisRepo = new RedisRepository();
+        PaymentService paymentService = new PaymentService(redisRepo);
+        PaymentHandler paymentHandler = new PaymentHandler(paymentService);
+
+        // 3. Register payment route
+        router.addRoute(HttpMethod.POST, "/api/payments", paymentHandler);
 
         try {
             ServerBootstrap b = new ServerBootstrap()
@@ -62,7 +73,7 @@ public class App {
                     });
 
             ChannelFuture f = b.bind(port).sync();
-            System.out.println("Server started on port" + port);
+            System.out.println("Server started on port " + port);
             f.channel().closeFuture().sync(); //server alive, (like a while loop)
 
         } catch (Exception e) {
