@@ -44,10 +44,11 @@ public class RedisRepository {
         if current == expected_lock then
             redis.call('SET', key, completed_json, 'EX', ttl)
             return 1 -- SUCCESS: Token matches, safe to complete
-        else
+        else                                
             return 0 -- FAILED: Lock expired or taken by another worker!
         end
     """;
+
 
     public IdempotencyResult tryAcquire(String userId, String idempotencyKey, String lockToken, int lockTtlSeconds) {
         String redisKey = "idempotency:" + userId + ":" + idempotencyKey;
@@ -103,3 +104,4 @@ public class RedisRepository {
         }
     }
 }
+    

@@ -37,7 +37,6 @@ public class App {
 
         Router router = new Router();
 
-        // 1. Register the /health route
         router.addRoute(HttpMethod.GET, "/health", (ctx, req) -> {
             String json = "{\"status\": \"UP\"}";
             FullHttpResponse res = new DefaultFullHttpResponse(
@@ -55,8 +54,11 @@ public class App {
         PaymentService paymentService = new PaymentService(redisRepo);
         PaymentHandler paymentHandler = new PaymentHandler(paymentService);
 
+        StripeWebhookHandler stripeWebhookHandler = new StripeWebhookHandler();
+
         // 3. Register payment route
         router.addRoute(HttpMethod.POST, "/api/payments", paymentHandler);
+        router.addRoute(HttpMethod.POST, "/api/webhooks/stripe", webhookHandler);
 
         try {
             ServerBootstrap b = new ServerBootstrap()
