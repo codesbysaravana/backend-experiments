@@ -26,7 +26,7 @@ public final class Main {
         ChatHandler chatHandler = new ChatHandler(mapper, openAiService);
         routes.addRoute(HttpMethod.POST, "/api/chat", chatHandler);
                 
-        int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8081"));
+        int port = Integer.parseInt(Config.get("PORT", "8081"));
         NioEventLoopGroup bossGroup = new NioEventLoopGroup(1);
         NioEventLoopGroup workerGroup = new NioEventLoopGroup();
 

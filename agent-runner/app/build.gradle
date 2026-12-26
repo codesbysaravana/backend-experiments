@@ -14,6 +14,7 @@ dependencies {
     testImplementation libs.junit
     implementation libs.guava
     implementation libs.jackson.databind
+    implementation libs.dotenv.java
     implementation 'io.netty:netty-all:4.1.118.Final'
 }
 
@@ -27,4 +28,11 @@ java {
 application {
     // Define the main class for the application.
     mainClass = 'org.agent.Main'
+}
+
+tasks.register('runBenchmark', JavaExec) {
+    group = 'application'
+    description = 'Runs the Static vs Continuous Batching HTTP benchmark.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.agent.inference.benchmark.BatchingBenchmark'
 }

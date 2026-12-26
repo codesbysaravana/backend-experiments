@@ -10,6 +10,8 @@ import java.util.concurrent.CompletionException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.agent.Config;
+
 public class OpenAiService {
     private final HttpClient client;
     private final ObjectMapper mapper;
@@ -20,18 +22,18 @@ public class OpenAiService {
     public OpenAiService(ObjectMapper mapper) {
         this.mapper = mapper;
 
-        String key = System.getenv("OPENAI_API_KEY");
+        String key = Config.get("OPENAI_API_KEY");
         if (key == null || key.isBlank()) {
             throw new IllegalStateException("OPENAI_API_KEY must be set");
         }
         this.apiKey = key;
 
-        String configuredBaseUrl = System.getenv("AI_BASE_URL");
+        String configuredBaseUrl = Config.get("AI_BASE_URL");
         this.baseUrl = configuredBaseUrl == null || configuredBaseUrl.isBlank()
                 ? "https://api.openai.com/v1"
                 : configuredBaseUrl.replaceAll("/+$", "");
 
-        String configuredModel = System.getenv("AI_MODEL");
+        String configuredModel = Config.get("AI_MODEL");
         this.model = configuredModel == null || configuredModel.isBlank()
                 ? "gpt-4o-mini"
                 : configuredModel;
@@ -65,6 +67,7 @@ public class OpenAiService {
                         if (apiResponse == null) {
                             throw new IllegalStateException("OpenAI API returned an empty response");
                         }
+                        
                         return apiResponse.outputText();
                     } catch (JsonProcessingException e) {
                         throw new CompletionException("OpenAI API returned invalid JSON", e);
