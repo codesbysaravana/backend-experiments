@@ -109,10 +109,10 @@ public final class BatchingBenchmark {
             throws Exception {
         List<InferenceRequest> workload = WorkloadGenerator.mixedWorkload(40, 7L);
         long kvBudget = 4096;
-        double e2eP95SloMillis = 500.0;
+        double tpotP95SloMillis = 12.0;
         int[] batchSizes = {1, 2, 4, 8, 16};
 
-        System.out.println("\n=== Experiment 3: Throughput vs Latency Sweep (Continuous, E2E p95 SLO <= 500 ms) ===");
+        System.out.println("\n=== Experiment 3: Throughput vs Latency Sweep (Continuous, TPOT p95 SLO <= 12.0 ms) ===");
         System.out.printf("%-10s %-12s %-12s %-12s %-12s %-12s%n",
                 "BatchSize", "Tok/s", "TTFT p95", "TPOT p95", "E2E p95", "Meets SLO");
 
@@ -124,7 +124,7 @@ public final class BatchingBenchmark {
                     client,
                     workload,
                     0.0);
-            boolean meetsSlo = m.e2eP95Millis() <= e2eP95SloMillis;
+            boolean meetsSlo = m.tpotP95Millis() <= tpotP95SloMillis;
             if (meetsSlo && (bestWithinSlo == null || m.tokensPerSecond() > bestWithinSlo.tokensPerSecond())) {
                 bestWithinSlo = m;
             }
@@ -134,9 +134,9 @@ public final class BatchingBenchmark {
         }
 
         if (bestWithinSlo != null) {
-            System.out.printf("%nBest sustainable throughput at E2E p95 <= %.0f ms: %.1f tok/s (%s, E2E p95=%.1f ms)%n",
-                    e2eP95SloMillis, bestWithinSlo.tokensPerSecond(),
-                    bestWithinSlo.label(), bestWithinSlo.e2eP95Millis());
+            System.out.printf("%nBest throughput meeting TPOT p95 <= %.1f ms: %.1f tok/s (%s, TPOT p95=%.2f ms, E2E p95=%.1f ms)%n",
+                    tpotP95SloMillis, bestWithinSlo.tokensPerSecond(),
+                    bestWithinSlo.label(), bestWithinSlo.tpotP95Millis(), bestWithinSlo.e2eP95Millis());
         }
     }
 
